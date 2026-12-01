@@ -12,12 +12,6 @@ function board(doc, label) {
   const svg = svgElement(doc, 'svg', {
     viewBox: `0 0 ${DRAWING_WIDTH} ${DRAWING_HEIGHT}`, role: 'img', 'aria-label': label, class: 'lh-drawing-board',
   });
-  svg.style.width = '100%';
-  svg.style.maxWidth = '540px';
-  svg.style.display = 'block';
-  svg.style.aspectRatio = '5 / 3';
-  svg.style.border = '1px solid var(--lh-border, currentColor)';
-  svg.style.borderRadius = '8px';
   return svg;
 }
 
@@ -61,20 +55,15 @@ export function drawingPad(doc, {value, onChange, disabled = false, isOpen, hist
   const summary = doc.createElement('summary');
   summary.textContent = 'Draw';
   const tools = doc.createElement('div');
-  tools.style.display = 'flex';
-  tools.style.flexWrap = 'wrap';
-  tools.style.gap = '6px';
-  tools.style.marginBlock = '8px';
+  tools.className = 'lh-drawing-tools';
   const svg = board(doc, 'Draw your reasoning with a pen, mouse or touch');
   svg.style.touchAction = 'none';
-  function button(label, action) {
+  function button(label, action, tool) {
     const control = doc.createElement('button');
     control.type = 'button';
+    control.className = 'lh-tool';
+    control.dataset.tool = tool;
     control.textContent = label;
-    control.style.padding = '.4rem .65rem';
-    control.style.background = 'var(--card, Canvas)';
-    control.style.border = '1px solid var(--border, GrayText)';
-    control.style.borderRadius = '.5rem';
     control.addEventListener('click', action);
     return control;
   }
@@ -82,8 +71,6 @@ export function drawingPad(doc, {value, onChange, disabled = false, isOpen, hist
     paint(svg, strokes);
     pen.setAttribute('aria-pressed', String(!erasing));
     eraser.setAttribute('aria-pressed', String(erasing));
-    pen.style.background = erasing ? 'var(--card, Canvas)' : 'var(--accent, Canvas)';
-    eraser.style.background = erasing ? 'var(--accent, Canvas)' : 'var(--card, Canvas)';
     pen.disabled = eraser.disabled = disabled || Boolean(gesture);
     undo.disabled = disabled || Boolean(gesture) || !history.length;
     clear.disabled = disabled || Boolean(gesture) || !strokes.length;
@@ -96,10 +83,10 @@ export function drawingPad(doc, {value, onChange, disabled = false, isOpen, hist
     }
     refresh();
   }
-  const pen = button('Pen', () => { erasing = false; refresh(); });
-  const eraser = button('Eraser', () => { erasing = true; refresh(); });
-  const undo = button('Undo', () => { if (history.length) { strokes = history.pop(); onChange(strokes); refresh(); } });
-  const clear = button('Clear', () => { const before = strokes; strokes = []; commit(before); });
+  const pen = button('Pen', () => { erasing = false; refresh(); }, 'pen');
+  const eraser = button('Eraser', () => { erasing = true; refresh(); }, 'eraser');
+  const undo = button('Undo', () => { if (history.length) { strokes = history.pop(); onChange(strokes); refresh(); } }, 'undo');
+  const clear = button('Clear', () => { const before = strokes; strokes = []; commit(before); }, 'clear');
   function point(event) {
     const bounds = svg.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return null;

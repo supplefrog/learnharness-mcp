@@ -2,7 +2,7 @@
 // Practice adaptation: same inline components/styles and native input contracts.
 import {createRichScope} from './rich-scope.mjs';
 import {lessonDraftKey,practiceSubmissionIn} from './lesson-identity.mjs';
-import {lessonResponseArea} from './lesson-layout.mjs';
+import {bindInputModality, lessonResponseArea} from './lesson-layout.mjs';
 import {drawingPad,savedDrawing} from './drawing-client.mjs';
 import {validDrawing} from '../drawing.mjs';
 import {mountCodingEditor} from './coding-client.mjs';
@@ -15,6 +15,7 @@ export function mountPractice(root, initialView, options = {}) {
   let code=starter(view), codingReceipt;
   let earlierRows=[],earlierCursor=view.earlierResponses??null,historyPending=false;
   const rich=createRichScope(options.renderRich);
+  const unbindModality=bindInputModality(root);
   const key=()=>lessonDraftKey(view);
   const node=(tag,value,attrs={})=>{const e=doc.createElement(tag);if(value!==null)e.textContent=value;for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
   const button=(label,fn,attrs={})=>{const e=node('button',label,{type:'button',...attrs});e.addEventListener('click',fn);return e;};
@@ -82,6 +83,7 @@ export function mountPractice(root, initialView, options = {}) {
       target.append(control);
     }
   }
+  function renderPracticeFocus(findTarget){const hadFocus=Boolean(findTarget&&doc.activeElement&&root.contains(doc.activeElement));render();if(hadFocus)findTarget()?.focus({preventScroll:true});}
   function render(){rich.clear();root.replaceChildren();options.onPresentation?.({open});const active=view.activeProblem;
     if(!active&&options.exploration){options.exploration.hidden=false;root.append(options.exploration);}
     if(view.conclusion&&!options.richProse){
@@ -99,12 +101,12 @@ export function mountPractice(root, initialView, options = {}) {
     if(!options.richProse)for(const entry of view.discussion??[])root.append(entry.role==='user'?node('p',`Your question: ${entry.text}`):prose('div',entry.text));
     if(active){const dock=node('section',null,{class:'lh-dock'});root.append(dock);
       if(!open){
-        dock.append(button('Practice problem · Reopen',()=>{open=true;save();render();},{class:'lh-reveal'}));
+        dock.append(button('Practice problem · Reopen',()=>{open=true;save();renderPracticeFocus(()=>root.querySelector('[data-close]'));},{class:'lh-reveal','data-reveal':''}));
         if(options.workbench&&options.exploration)root.append(options.exploration);
       }
-      else {const heading=node('div',null,{class:'lh-heading'});heading.append(node('span','Practice problem'),button('Close',()=>{open=false;save();render();},{class:'lh-close'}));dock.append(heading);
+      else {const heading=node('div',null,{class:'lh-heading'});heading.append(node('span','Practice problem',{class:'lh-kind'}),button('Close',()=>{open=false;save();renderPracticeFocus(()=>root.querySelector('[data-reveal]'));},{class:'lh-close','data-close':''}));dock.append(heading);
         const response=lessonResponseArea(dock,options);
-        if(!options.richProse)response.append(prose('div',active.statement));
+        if(!options.richProse)response.append(prose('div',active.statement,{class:'lh-question-text'}));
         const hasHistory=view.thinking.length>0||(!options.richProse&&(view.feedback?.length??0)>0);
         const history=options.workbench&&hasHistory?node('details',null,{class:'lh-practice-history'}):response;
         if(history!==response){
@@ -129,10 +131,15 @@ export function mountPractice(root, initialView, options = {}) {
           onChange:value=>{code=value;editVersion++;save();updateSubmit();},onReceipt:receipt=>{codingReceipt=receipt;},
           onRun:options.runCoding?value=>options.runCoding(active.toolCallId,value):undefined});
         label.append(field);response.append(label);
-        if(!active.coding)response.append(node('span','Enter sends · Shift+Enter newline',{class:'lh-secondary'}));
         if(options.allowDrawing!==false)response.append(drawingPad(doc,{value:drawing,disabled:pending,history:drawingHistory,
           onChange:strokes=>{drawing=strokes;editVersion++;save();}}));
-        const submit=button(active.coding?'Submit code':'Submit thinking',submitWork,{class:'lh-submit','data-practice-send':''});submit.disabled=!canSubmit();response.append(submit);
+        if(!active.coding){
+          const hint=node('span',null,{class:'lh-secondary lh-footer-hint'});
+          hint.append(node('kbd','Enter'),' sends · ',node('kbd','Shift+Enter'),' newline');
+          response.append(hint);
+        }
+        const footer=node('div',null,{class:'lh-footer'});
+        const submit=button(active.coding?'Submit code':'Submit thinking',submitWork,{class:'lh-submit','data-practice-send':''});submit.disabled=!canSubmit();footer.append(submit);response.append(footer);
         if(history!==response)response.append(history);}
     }else if(view.conclusion){
       const next=button('Next problem',()=>void send('practice-input',{type:'next'}),{class:'lh-submit'});next.disabled=pending||view.nextAllowed;root.append(next);
@@ -141,5 +148,5 @@ export function mountPractice(root, initialView, options = {}) {
     root.append(node('p',pending?'Sending…':'',{'data-status':'','aria-live':'polite',role:'status'}));
     if(!options.appPresentation)root.append(button('Resume saved lesson',()=>options.onResume?void options.onResume():void send('resume'),{class:'lh-resume'}));
   }
-  render();return{destroy(){rich.clear();},readDraft:()=>({text,open,pending})};
+  render();return{destroy(){unbindModality();rich.clear();},readDraft:()=>({text,open,pending})};
 }

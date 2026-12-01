@@ -1,23 +1,23 @@
 {
-  "built": "t3/app.html",
-  "bytes": 4973026,
-  "sha256": "6db83cb3e63e7aad53276893498446eb30595a7e0b303be0d407bf5e0024970b",
+  "built": "t3/workbench-app.html",
+  "bytes": 5004342,
+  "sha256": "d4b43932a786bc4ec5d8f62b9abedab17a3605f8f0281526d8ae5d86579a60a6",
   "esbuild": "0.28.2",
   "builder": {
     "path": "build-t3.mjs",
-    "sha256": "0f19a63c27ab1fb7d60c580d6157d10ba49d765d64714dde2387bd0bae9e5600"
+    "sha256": "5f1ce5970127780faf5533806eedf22465d1f1240dacd1987483a36b85439bd7"
   },
   "style": {
     "path": "src/inline/inline-template.html",
-    "sha256": "8ecc7e7465687ddbd3e1bd2a01a70cd43d3b34f7c2f58e9a747cfb9c3e16377a"
+    "sha256": "33e29e48fb166e239c8f0a5aa2251515389bbfcc95c2dafe8c29f8f2d6edac81"
   },
   "codexStyle": {
     "path": "src/inline/codex-lesson.css",
-    "sha256": "c298709633bb3531ed1cb5daf22abf433e8d720ac62d6017b6b0b49174105a29"
+    "sha256": "39b922c9827441fe4b9536a55b3d0933fa82a570cbff3d8a139b040586aa0283"
   },
   "flashcardsStyle": {
     "path": "src/inline/flashcards.css",
-    "sha256": "5b2716415766f67dfc0480b3f5a8075c978ba442ef672c632a3d8c46a0f52590"
+    "sha256": "933ca650a0a819be7381054584e1d7373294c047243a7d02e6add6cf076b5c51"
   },
   "rendererPackages": [
     {
@@ -192,7 +192,7 @@
   "inputs": [
     {
       "path": "src/inline/lesson-layout.mjs",
-      "sha256": "bcdd9c725bcb9073d96b51a197baac76674c449832527cffb173a359cc2238f7"
+      "sha256": "1111e67d21857c380fb2896b251a6e8334ecaec82831a49884a4719c478bb839"
     },
     {
       "path": "src/vendor/runtime/value-debris.ts",
@@ -216,23 +216,23 @@
     },
     {
       "path": "src/inline/drawing-client.mjs",
-      "sha256": "7cf5c15ba9ce3a1395e41489eee06d8834c5b4ee0d5b57ea8c125502183075ce"
+      "sha256": "a8ae15dbbbc3f94c082e39d7d4e7af4ff352c107692a2c5ffa5e290222d8b1b4"
     },
     {
       "path": "src/inline/coding-client.mjs",
-      "sha256": "461c7c5011c6841345e6a61c8fa30666f91351844b614ff9ac1d658f60c6ff15"
+      "sha256": "91b2aafd39d76cf23b8fe9ad271f7b38a9bdacba79729af3fcac3cfecd9fe46b"
     },
     {
       "path": "src/inline/confidence-style.mjs",
-      "sha256": "9b3eb04df70ff3453fe45ba4d12bddb6731d1257c59bf30c4ca6ae3ca34dbbdc"
+      "sha256": "f08d48bb06ab204289866ee52075b10f2d79a2f0933817ec3ed9c6691af7c280"
     },
     {
       "path": "src/inline/answered-record.mjs",
-      "sha256": "8da020e8d072775ef06e09ef6ad677a9bede3a96bcbc4f92488e95347c347b45"
+      "sha256": "f27abe113ccd66b2ed1b0134eb596e3892577411fa94a8c8326bf67a8eee73fd"
     },
     {
       "path": "src/inline/practice-client.mjs",
-      "sha256": "016e587052c40ac191835569624ab8c43d0e6a302058d756e4bccba8c6dfbffe"
+      "sha256": "e87675a2c651946b6543612310157ec918abba03ead9b7de60e33bd0c1a90458"
     },
     {
       "path": "src/inline/lesson-prose.mjs",
@@ -240,7 +240,7 @@
     },
     {
       "path": "src/inline/inline-client.mjs",
-      "sha256": "5b2898ba994e1a8b838f7f187d8dddae71fcf29ae7fb1a892010c4992a32ded8"
+      "sha256": "e390e402dcc4de002827ff55c79cab0a9bfb2d3c95f20225356b4beaa564bd48"
     },
     {
       "path": "src/vendor/runtime/demo-pure.ts",
@@ -479,79 +479,79 @@
       "sha256": "f9211e17693f8dfdab3613ac49f83d2b16c6868354244a253ab87b870f7cb037"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/common/unicode.js",
+      "path": "dependencies/parse5/dist/common/unicode.js",
       "sha256": "69a0a52be895d2bcf88850beead4a098c5305c0b5669d1e8a0fe26f621ea25c6"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/common/error-codes.js",
+      "path": "dependencies/parse5/dist/common/error-codes.js",
       "sha256": "b38ae5ac4f2a31ce2e1cfeca35cf7b89cc66736cd5be068cc433a3ccaca78be2"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/tokenizer/preprocessor.js",
+      "path": "dependencies/parse5/dist/tokenizer/preprocessor.js",
       "sha256": "12199175a31eb461dcecefa10ce2536c69ab92cdd2a1f67da3ea20b214599ac1"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/common/token.js",
+      "path": "dependencies/parse5/dist/common/token.js",
       "sha256": "52dac9efba3a637771818d633a5cf1df30c7913d05ff23235150c88319ea035a"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/entities/dist/esm/generated/decode-data-html.js",
+      "path": "dependencies/entities/dist/esm/generated/decode-data-html.js",
       "sha256": "b035b71d6969983297e39df1a06d760f2a8000a0f98444c4fe845fe1155da451"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/entities/dist/esm/generated/decode-data-xml.js",
+      "path": "dependencies/entities/dist/esm/generated/decode-data-xml.js",
       "sha256": "e28599f48fddd869435e44e6ae8644e70a610450d97562e33c869c056e3b129f"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/entities/dist/esm/decode-codepoint.js",
+      "path": "dependencies/entities/dist/esm/decode-codepoint.js",
       "sha256": "5d8ee93923d609724c69c8c356147176af5226585d4f343c87a5eec6590ebca9"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/entities/dist/esm/decode.js",
+      "path": "dependencies/entities/dist/esm/decode.js",
       "sha256": "8af227bae5682a686bf9e9a6547af8c388274f41cb857ff39592fe74fc848d25"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/common/html.js",
+      "path": "dependencies/parse5/dist/common/html.js",
       "sha256": "e6cf93f387be70ddcd4f2bec67fbeb53161094f6306d834de461ec888a9dab76"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/tokenizer/index.js",
+      "path": "dependencies/parse5/dist/tokenizer/index.js",
       "sha256": "738969a05c4e7d3c0ce566225e742d730d248db82972a84e517828cd97bc3bb4"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/parser/open-element-stack.js",
+      "path": "dependencies/parse5/dist/parser/open-element-stack.js",
       "sha256": "fe4b609a572c9aa06fbd45ac53632b3ad565168903f4126a6f98d5a9d1f42999"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/parser/formatting-element-list.js",
+      "path": "dependencies/parse5/dist/parser/formatting-element-list.js",
       "sha256": "a6e04b000b228a0bf7eba4e5462b343ec1e13dbfbe40bce913ade646bbde4461"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/tree-adapters/default.js",
+      "path": "dependencies/parse5/dist/tree-adapters/default.js",
       "sha256": "14b6408b0abb1c041e645644f977db34da280239be8a59a2eb3c9e282e89b7c4"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/common/doctype.js",
+      "path": "dependencies/parse5/dist/common/doctype.js",
       "sha256": "855d8cd764782cdc73003a9847d03ed261c5158f6a6901e563ccd4d3b92c8b16"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/common/foreign-content.js",
+      "path": "dependencies/parse5/dist/common/foreign-content.js",
       "sha256": "129a84a9d04b6050b6896de45a70e1ee468434e19bdd6486e3aef3405d137cac"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/parser/index.js",
+      "path": "dependencies/parse5/dist/parser/index.js",
       "sha256": "23eb8e0f6b45abc36132c08f067899e0e615acbe9069762ba7780a66db78e65d"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/entities/dist/esm/escape.js",
+      "path": "dependencies/entities/dist/esm/escape.js",
       "sha256": "50528d67b2fb87687f0658cfab58eb640ebbcd7e3bcfe8e5e2863e8293ae65b7"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/serializer/index.js",
+      "path": "dependencies/parse5/dist/serializer/index.js",
       "sha256": "bb11a62d05d463bf756814d89227ea889733d3808fe7ebe27cb4f607ed85a4c7"
     },
     {
-      "path": "dependencies/hast-util-raw/node_modules/parse5/dist/index.js",
+      "path": "dependencies/parse5/dist/index.js",
       "sha256": "b825162aced2e79be8d68d45efb1f89ec34ed4189467195a071a0d7b694a19d4"
     },
     {
@@ -7760,11 +7760,11 @@
     },
     {
       "path": "src/inline/flashcards-client.mjs",
-      "sha256": "2cae5bd9e3d5d2285dc2862dba9a53f21711a83a6654ee975a55aab515ee59b8"
+      "sha256": "56cdaae17dc9baeefef63788dbe1ad71e761b21672857c45cb79a66a66209efe"
     },
     {
       "path": "src/t3/app.mjs",
-      "sha256": "11271fc2000b43b941b15f33eccd55324daa6052d0d415838a2a1ae54b411089"
+      "sha256": "30b73f9dc4c89aa192f6c6cb44f9ad72e6ed3ebc0b383990bd2c78578c63c020"
     }
   ],
   "hostActivation": false,

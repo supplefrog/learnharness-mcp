@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { lessonResponseArea } from './lesson-layout.mjs';
+import { bindInputModality, lessonResponseArea } from './lesson-layout.mjs';
 // Inline adaptation of LearnHarness v0.3.4 QuestionDock/ReadingThinkingField.
 // See inline/NOTICE.md. This module performs no grading or state-file writes.
 import { CONFIDENCE_STOPS, DEFAULT_CONFIDENCE_INDEX, emptyDockSelection, toggleOption, toggleOther } from '../vendor/runtime/question-pure.ts';
 import { mountPractice } from './practice-client.mjs';
-import { CONFIDENCE_COLORS, confidenceRailStyle, nearestConfidenceIndex } from './confidence-style.mjs';
+import { applyConfidenceRail, nearestConfidenceIndex } from './confidence-style.mjs';
 import { answeredRecord } from './answered-record.mjs';
 import { createRichScope } from './rich-scope.mjs';
 import { planDiagram } from './lesson-prose.mjs';
@@ -38,6 +38,7 @@ export function mountInline(root, initialView, options = {}) {
   const doc = root.ownerDocument;
   const send = options.send ?? nativeTransport(win);
   const rich=createRichScope(options.renderRich);
+  const unbindModality = bindInputModality(root);
   let destroyed=false;
   let view = initialView;
   let state = { selection: emptyDockSelection(), text: view.question?.coding?.starterCode??'', other: '', thinking: '', readingThinking: '',
@@ -134,11 +135,18 @@ export function mountInline(root, initialView, options = {}) {
       questionId:q?.toolCallId??null,selected:[...state.selection.selected],pending:state.pending}: {})});
   }
   function updateSubmit() { const b = root.querySelector('[data-submit]'); if (b) b.disabled = !canSubmit();if(options.externalChoices)present(); }
+  function renderInlineFocus(findTarget) {
+    const hadFocus = Boolean(findTarget && doc.activeElement && root.contains(doc.activeElement));
+    render();
+    if (hadFocus) findTarget()?.focus({ preventScroll: true });
+  }
   function selectOption(index,questionId) {
     const q=view.question;
     if(destroyed||!q||q.toolCallId!==questionId||q.mode==='text'||!state.open||state.pending||
       !Number.isInteger(index)||index<0||index>=q.options.length)return false;
-    state.selection=toggleOption(q.mode,state.selection,index);save();render();return true;
+    state.selection=toggleOption(q.mode,state.selection,index);save();
+    renderInlineFocus(() => root.querySelectorAll('[data-option]')[index]);
+    return true;
   }
   function answerRequest() {
     const q = view.question;
@@ -183,7 +191,15 @@ export function mountInline(root, initialView, options = {}) {
     const details = node('details', null, { class: 'lh-plan' });
     details.append(node('summary', view.plan.approved ? 'Lesson plan' : 'Proposed lesson plan'));
     const list = node('ol', null);
-    for (const item of view.plan.nodes) list.append(node('li', `${item.title} · ${item.status}`, { 'data-node-id': item.id }));
+    for (const item of view.plan.nodes) {
+      const row = node('li', null, {
+        'data-node-id': item.id,
+        'data-plan-state': item.status,
+        ...(item.status === 'current' ? { 'aria-current': 'step' } : {}),
+      });
+      row.append(node('span', item.title, { class: 'lh-plan-title' }), node('span', item.status, { class: 'lh-plan-badge' }));
+      list.append(row);
+    }
     details.append(list);
     const diagram=planDiagram(view.plan);if(diagram&&options.renderRich&&!options.richProse)details.append(prose('div',diagram));
     if (!view.plan.approved) {
@@ -214,13 +230,13 @@ export function mountInline(root, initialView, options = {}) {
       const dock = node('section', null, { class: 'lh-dock' });
       root.append(dock);
       if (!state.open) {
-        dock.append(button(q.needsReveal ? 'Check your understanding · Open' : `${q.questionType === 'predict' ? 'Prediction' : 'Question'} · Reopen`, () => { state.open = true; save(); render(); }, { class: 'lh-reveal', 'data-reveal': '' }));
+        dock.append(button(q.needsReveal ? 'Check your understanding · Open' : `${q.questionType === 'predict' ? 'Prediction' : 'Question'} · Reopen`, () => { state.open = true; save(); renderInlineFocus(() => root.querySelector('[data-close]')); }, { class: 'lh-reveal', 'data-reveal': '' }));
         if(options.workbench&&options.exploration)root.append(options.exploration);
       } else {
         const heading = node('div', null, { class: 'lh-heading' });
         const label = q.questionType === 'predict' ? 'Prediction' : q.tool === 'probe' ? 'Probe' : q.tool === 'recall' ? 'Recall' : q.kind === 'ask' ? 'Question' : 'Check';
         if(!options.appPresentation||q.questionType==='predict')heading.append(node('span', label, { class: 'lh-kind' }));
-        const close=button(options.appPresentation?'Hide question':'Close', () => { state.open = false; save(); render(); }, { class: 'lh-close', 'data-close': '' });
+        const close=button(options.appPresentation?'Hide question':'Close', () => { state.open = false; save(); renderInlineFocus(() => root.querySelector('[data-reveal]')); }, { class: 'lh-close', 'data-close': '' });
         if(!options.appPresentation)heading.append(close);
         if(heading.childElementCount)dock.append(heading);
         const response = lessonResponseArea(dock, options);
@@ -231,17 +247,17 @@ export function mountInline(root, initialView, options = {}) {
           if(!options.externalChoices)q.options.forEach((option, index) => {
             const row = button(null, () => { selectOption(index,q.toolCallId); },
               { class: 'lh-option', 'aria-pressed': state.selection.selected.has(index), 'data-option': option.value });
-            row.append(prose('span',`${index+1}. ${option.label}`,{class:'lh-choice-text'}));
+            row.append(node('span', String(index + 1), { class: 'lh-option-key', 'aria-hidden': 'true' }), prose('span', option.label, { class: 'lh-choice-text' }));
             // Match the original dock: quiz descriptions can telegraph the answer.
-            if (q.kind !== 'quiz' && option.description) row.append(prose('span', option.description, { class: 'lh-secondary' }));
+            if (q.kind !== 'quiz' && option.description) row.append(prose('span', option.description, { class: 'lh-secondary lh-choice-desc' }));
             group.append(row);
           });
           if (q.kind === 'ask') {
-            group.append(button('Other…', () => { state.selection = toggleOther(q.mode, state.selection); save(); render(); }, { class: 'lh-option', 'aria-pressed': state.selection.otherSelected }));
+            group.append(button('Other…', () => { state.selection = toggleOther(q.mode, state.selection); save(); renderInlineFocus(() => root.querySelector('[data-other-toggle]')); }, { class: 'lh-option lh-option-ghost', 'aria-pressed': state.selection.otherSelected, 'data-other-toggle': '' }));
             if (state.selection.otherSelected) group.append(field('Other', 'other', 'Your response.'));
           }
-          if (q.kind === 'quiz') group.append(button("I don't know", () => { state.selection = { selected: new Set(), otherSelected: false, dontKnow: !state.selection.dontKnow }; save(); render(); },
-            { class: 'lh-option', 'aria-pressed': state.selection.dontKnow, 'data-dont-know': '' }));
+          if (q.kind === 'quiz') group.append(button("I don't know", () => { state.selection = { selected: new Set(), otherSelected: false, dontKnow: !state.selection.dontKnow }; save(); renderInlineFocus(() => root.querySelector('[data-dont-know]')); },
+            { class: 'lh-option lh-option-ghost', 'aria-pressed': state.selection.dontKnow, 'data-dont-know': '' }));
           response.append(group);
           if (q.kind === 'quiz') {
             const confidence = node('label', null, { class: 'lh-confidence' });
@@ -250,7 +266,7 @@ export function mountInline(root, initialView, options = {}) {
             slider.value = CONFIDENCE_STOPS[state.confidenceIndex]; slider.disabled = state.selection.dontKnow;
             slider.setAttribute('aria-valuetext', `${CONFIDENCE_STOPS[state.confidenceIndex]} percent`);
             const track=node('span',null,{class:'lh-confidence-track'}),rail=node('span',null,{class:'lh-confidence-rail','aria-hidden':'true'});
-            const paint=()=>{Object.assign(rail.style,confidenceRailStyle(CONFIDENCE_STOPS[state.confidenceIndex]));slider.style.setProperty('--lh-confidence-color',CONFIDENCE_COLORS[state.confidenceIndex]);};
+            const paint=()=>{applyConfidenceRail(rail,CONFIDENCE_STOPS[state.confidenceIndex],slider);};
             paint();track.append(rail,slider);
             const value = node('output', state.selection.dontKnow ? '—' : `${CONFIDENCE_STOPS[state.confidenceIndex]}%`);
             const change=index=>{state.confidenceIndex=index;slider.value=CONFIDENCE_STOPS[index];value.textContent=`${CONFIDENCE_STOPS[index]}%`;slider.setAttribute('aria-valuetext',`${CONFIDENCE_STOPS[index]} percent`);paint();save();};
@@ -267,11 +283,15 @@ export function mountInline(root, initialView, options = {}) {
         } else response.append(q.mode === 'text' ? field('Your answer', 'text', 'Type your answer.') : field('Your thinking', 'thinking', 'Why this answer? Whatever comes to mind.'));
         if(options.allowDrawing!==false)response.append(drawingPad(doc,{value:state.drawing,disabled:state.pending,history:drawingHistory,
           onChange:drawing=>{state.drawing=drawing;save();}}));
+        if(!q.coding) {
+          const hint = node('span', null, { class: 'lh-secondary lh-footer-hint' });
+          hint.append(node('kbd', 'Enter'), ' submits · ', node('kbd', 'Shift+Enter'), ' newline');
+          response.append(hint);
+        }
         const footer = node('div', null, { class: 'lh-footer' });
-        if(!q.coding)footer.append(node('span', 'Enter submits · Shift+Enter newline', { class: 'lh-secondary' }));
+        if(options.appPresentation)footer.append(close);
         footer.append(button(q.coding?'Submit code':'Submit answer', () => void submit(), { class: 'lh-submit', 'data-submit': '' }));
         response.append(footer);
-        if(options.appPresentation)response.append(close);
       }
       renderPlan();
     }
@@ -305,5 +325,5 @@ export function mountInline(root, initialView, options = {}) {
   render();
   if (draftLoadError) setStatus('The saved draft could not be restored. The saved lesson is unchanged.', true);
   return { applyView, submit, selectOption, readDraft: () => ({ ...state, selection: { ...state.selection, selected: new Set(state.selection.selected) } }),
-    destroy: () => {destroyed=true;rich.clear();win.removeEventListener('openai:set_globals', onGlobals);} };
+    destroy: () => {destroyed=true;unbindModality();rich.clear();win.removeEventListener('openai:set_globals', onGlobals);} };
 }

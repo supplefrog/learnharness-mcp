@@ -9,11 +9,29 @@ export function nearestConfidenceIndex(value) {
     if(Math.abs(CONFIDENCE_STOPS[i]-value)<Math.abs(CONFIDENCE_STOPS[best]-value))best=i;
   return best;
 }
+export function confidenceIndexFor(value) {
+  const index = CONFIDENCE_STOPS.indexOf(value);
+  return index >= 0 ? index : 2;
+}
 export function confidenceRailStyle(value) {
-  const color=CONFIDENCE_COLORS[CONFIDENCE_STOPS.indexOf(value)]??CONFIDENCE_COLORS[2];
-  return {backgroundColor:'#141414',backgroundImage:[
-    `linear-gradient(90deg, ${color} 0%, ${color} ${value}%, transparent ${value}%, transparent 100%)`,
-    ...[30,50,70,90].map(()=> 'linear-gradient(90deg, rgba(230,230,230,0.35), rgba(230,230,230,0.35))')
-  ].join(', '),backgroundSize:['100% 100%','1px 100%','1px 100%','1px 100%','1px 100%'].join(', '),
-  backgroundPosition:['0 0',...[30,50,70,90].map(p=>`${p}% 0`)].join(', '),backgroundRepeat:'no-repeat'};
+  const index = confidenceIndexFor(value);
+  const color = `var(--lh-conf-${index}, ${CONFIDENCE_COLORS[index]})`;
+  const tick = 'var(--lh-rail-tick, light-dark(rgba(255,255,255,0.75), rgba(20,20,20,0.65)))';
+  return {
+    backgroundColor: 'var(--lh-surface-3, light-dark(#e5e7eb, #262a30))',
+    backgroundImage: [
+      `linear-gradient(90deg, ${color} 0%, ${color} ${value}%, transparent ${value}%, transparent 100%)`,
+      ...[30,50,70,90].map(() => `linear-gradient(90deg, ${tick}, ${tick})`),
+    ].join(', '),
+    backgroundSize: ['100% 100%','1px 100%','1px 100%','1px 100%','1px 100%'].join(', '),
+    backgroundPosition: ['0 0', ...[30,50,70,90].map(p => `${p}% 0`)].join(', '),
+    backgroundRepeat: 'no-repeat',
+  };
+}
+export function applyConfidenceRail(rail, value, slider) {
+  const index = confidenceIndexFor(value);
+  const color = `var(--lh-conf-${index}, ${CONFIDENCE_COLORS[index]})`;
+  rail.style.setProperty('--lh-conf', `${value}%`);
+  rail.style.setProperty('--lh-conf-color', color);
+  if (slider) slider.style.setProperty('--lh-confidence-color', color);
 }

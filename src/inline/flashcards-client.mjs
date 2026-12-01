@@ -189,7 +189,11 @@ export function mountFlashcards(container, { request, renderRich }) {
       first ??= next;
       decisions.append(next);
     } else if (revealed) {
-      const ratings = grades.map((label, index) => button(label, () => void perform(() => rate(index + 1))));
+      const ratings = grades.map((label, index) => {
+        const control = button(label, () => void perform(() => rate(index + 1)));
+        control.dataset.grade = label.toLowerCase();
+        return control;
+      });
       first = ratings[0];
       decisions.setAttribute('role', 'group');
       decisions.setAttribute('aria-label', 'Rate your recall');

@@ -12,34 +12,49 @@ const tokenPattern = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|(["'`])(?:\\[\s\S]|(?!
 const css = `
   .lh-code-editor { display:grid; gap:8px; min-width:0; }
   .lh-code-editor label { min-width:0; }
-  .lh-code-editor .lh-code-surface { position:relative; min-width:0; }
+  .lh-code-editor .lh-code-surface { position:relative; min-width:0; border-radius:var(--lh-r-ctl, 8px); }
   :is(#lh-inline-lesson,.lh-code-editor) .lh-code-surface textarea[data-code-source], .lh-code-editor .lh-code-colors {
-    font: 0.94rem/1.55 ui-monospace, Consolas, monospace;
+    font: 0.875rem/1.6 var(--font-mono, ui-monospace, Consolas, monospace);
     white-space: pre; tab-size: 2; box-sizing: border-box; padding: 10px 12px;
-    border:1px solid var(--border,#6f7784); border-radius:8px; margin:0; width:100%;
+    border:1px solid var(--lh-line-strong, var(--border,#6f7784)); border-radius:var(--lh-r-ctl, 8px); margin:0; width:100%;
   }
   .lh-code-editor .lh-code-colors {
     position:absolute; pointer-events:none; overflow:hidden; inset:0; height:100%;
-    color:var(--foreground,CanvasText); background:var(--background,Canvas);
+    color:var(--lh-fg, var(--foreground,CanvasText)); background:var(--lh-well, var(--background,Canvas));
   }
   :is(#lh-inline-lesson,.lh-code-editor) .lh-code-surface textarea[data-code-source] {
-    display:block; position:relative; color:transparent; caret-color:var(--foreground,CanvasText);
+    display:block; position:relative; color:transparent; caret-color:var(--lh-fg, var(--foreground,CanvasText));
     background:transparent; resize:vertical; overflow:auto; -webkit-text-fill-color:transparent;
   }
-  .lh-code-editor [data-code-source]:focus-visible { outline:2px solid var(--foreground,CanvasText); outline-offset:2px; }
+  :is(#lh-inline-lesson,.lh-code-editor) .lh-code-surface textarea[data-code-source]:focus-visible { outline:2px solid var(--lh-ring, var(--ring,Highlight)); outline-offset:2px; }
+  [data-lh-input="pointer"] .lh-code-editor .lh-code-surface textarea[data-code-source]:is(:focus, :focus-visible) { outline:none; border-color:var(--lh-fg, var(--foreground,CanvasText)); }
   :is(#lh-inline-lesson,.lh-code-editor) .lh-code-surface textarea[data-code-source]::selection {
     background:Highlight; color:HighlightText; -webkit-text-fill-color:HighlightText;
   }
-  .lh-code-editor [data-code-run] { justify-self:start; min-height:38px; padding:.45rem .7rem;
-    background:var(--card,Canvas); border:1px solid var(--border,GrayText); border-radius:.5rem; }
+  .lh-code-editor .lh-code-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  :is(#lh-inline-lesson,.lh-code-editor) [data-code-run] { justify-self:start; min-height:var(--lh-ctl-h, 36px); padding:0 12px; font-size:.8125rem; font-weight:500;
+    background:var(--lh-well, var(--card,Canvas)); border:1px solid var(--lh-line, var(--border,GrayText)); border-radius:var(--lh-r-ctl, 8px); }
+  @media (hover: hover) {
+    :is(#lh-inline-lesson,.lh-code-editor) [data-code-run]:hover:not(:disabled) { background:var(--lh-surface-2, var(--accent,Canvas)); border-color:var(--lh-line-strong, var(--border,GrayText)); }
+  }
+  .lh-code-editor [data-code-status] { font-size:.8125rem; color:var(--lh-ink-2, var(--muted-foreground,GrayText)); }
   .lh-code-editor [data-code-status]:empty { display:none; }
-  .lh-code-editor [data-code-observations] { margin:0; padding-inline-start:1.5rem; overflow-wrap:anywhere; }
+  .lh-code-editor [data-code-observations] { margin:0; padding:0; list-style:none; display:grid; gap:6px; overflow-wrap:anywhere; font-size:.875rem; }
   .lh-code-editor [data-code-observations]:empty { display:none; }
+  .lh-code-editor [data-code-observations] li {
+    padding:7px 10px; border-radius:var(--lh-r-chip, 5px); background:var(--lh-well, var(--background,Canvas));
+    border:1px solid var(--lh-line-subtle, var(--border,GrayText)); border-inline-start:3px solid var(--lh-line, var(--border,GrayText));
+  }
+  .lh-code-editor [data-code-observations] li[data-result="pass"] { border-inline-start-color:var(--lh-good, #15803d); background:var(--lh-good-bg, transparent); }
+  .lh-code-editor [data-code-observations] li[data-result="fail"],
+  .lh-code-editor [data-code-observations] li[data-result="error"],
+  .lh-code-editor [data-code-observations] li[data-result="timeout"] { border-inline-start-color:var(--lh-bad, #b91c1c); background:var(--lh-bad-bg, transparent); }
   @media (forced-colors: active) {
     .lh-code-editor .lh-code-colors { display:none; }
     :is(#lh-inline-lesson,.lh-code-editor) .lh-code-surface textarea[data-code-source] {
       color:CanvasText; background:Canvas; caret-color:CanvasText; -webkit-text-fill-color:CanvasText;
     }
+    [data-lh-input="pointer"] .lh-code-editor .lh-code-surface textarea[data-code-source]:is(:focus, :focus-visible) { outline:2px solid Highlight; }
   }
 `;
 
@@ -93,7 +108,7 @@ export function mountCodingEditor(root, {spec, value, onChange, onRun, onReceipt
   }
   function show(results) {
     const statusNames = {pass: 'Passed', fail: 'Failed', timeout: 'Timed out', error: 'Error'};
-    output.replaceChildren(...(Array.isArray(results) ? results : []).map(result => node('li', {},
+    output.replaceChildren(...(Array.isArray(results) ? results : []).map(result => node('li', {'data-result': result.status ?? 'unknown'},
       result.name + ' — ' + (statusNames[result.status] ?? 'Unknown') +
       (result.message ? '. ' + result.message : result.actual !== undefined ? '. Returned ' + result.actual : ''))));
   }
@@ -140,9 +155,12 @@ export function mountCodingEditor(root, {spec, value, onChange, onRun, onReceipt
   label.append(node('span', {class: 'lh-field-label'}, 'JavaScript code'), surface);
   surface.append(colors, editor);
   panel.append(node('style', {}, css), label);
-  if (tests && typeof onRun === 'function') panel.append(run);
-  if (tests && typeof onRun !== 'function') panel.append(node('span', {class: 'lh-secondary'}, 'Open the connected lesson to run tests.'));
-  panel.append(status, output);
+  const actions = node('div', {class: 'lh-code-actions'});
+  if (tests && typeof onRun === 'function') actions.append(run);
+  if (tests && typeof onRun !== 'function') actions.append(node('span', {class: 'lh-secondary'}, 'Open the connected lesson to run tests.'));
+  actions.append(status);
+  if (actions.childElementCount) panel.append(actions);
+  panel.append(output);
   root.append(panel);
   show(observations);
   render();

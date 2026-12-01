@@ -1,51 +1,1120 @@
 <style>
-  /* Original QuestionDock skin: 4px rhythm, 8/12/16px radii, 16px reading size.
-     Host fonts and palette remain inherited; MCP semantic aliases are in app.mjs. */
-  #lh-inline-lesson { color: var(--foreground, #e6e6e6); font-family: inherit; font-size: 1rem; line-height: 1.5; max-width: 46rem; min-width: 0; overflow-wrap: anywhere; }
-  #lh-inline-lesson h3 { font-size: inherit; font-weight: 500; margin: .65rem 0; }
-  #lh-inline-lesson p { white-space: pre-wrap; overflow-wrap: anywhere; }
-  #lh-inline-lesson button, #lh-inline-lesson textarea, #lh-inline-lesson input { font: inherit; color: inherit; }
-  #lh-inline-lesson button { cursor: var(--cursor-interaction, pointer); }
-  #lh-inline-lesson .lh-dock { border: 1px solid var(--border, #434343); border-radius: 1rem; padding: 1rem; background: var(--card, #1c1c1c); }
-  #lh-inline-lesson .lh-heading, #lh-inline-lesson .lh-footer, #lh-inline-lesson .lh-confidence { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-  #lh-inline-lesson .lh-heading, #lh-inline-lesson .lh-footer { justify-content: space-between; }
-  #lh-inline-lesson .lh-kind, #lh-inline-lesson .lh-field-label, #lh-inline-lesson .lh-secondary { color: var(--muted-foreground); }
-  #lh-inline-lesson .lh-secondary { display: block; }
-  #lh-inline-lesson .lh-field { display: grid; gap: .4rem; margin: .85rem 0; }
-  #lh-inline-lesson .lh-field-label { font-weight: 500; }
-  #lh-inline-lesson .lh-kind, #lh-inline-lesson .lh-field-label { font-size: .75rem; letter-spacing: .025em; text-transform: uppercase; }
-  #lh-inline-lesson textarea { box-sizing: border-box; width: 100%; resize: vertical; padding: .65rem; border: 1px solid var(--border); border-radius: .5rem; background: transparent; }
-  #lh-inline-lesson .lh-option { display: block; box-sizing: border-box; width: 100%; text-align: left; padding: .75rem; margin: .35rem 0; border: 1px solid var(--border); border-radius: .5rem; background: transparent; overflow-wrap: anywhere; }
-  #lh-inline-lesson .lh-option[aria-pressed="true"] { background: var(--accent, #2a2a2a); border-color: var(--foreground, #e6e6e6); }
-  #lh-inline-lesson .lh-option[data-dont-know] { border-style: dashed; }
-  #lh-inline-lesson .lh-confidence { margin: .9rem 0; }
-  #lh-inline-lesson .lh-confidence-track { position: relative; flex: 1; min-width: 6rem; height: 2.75rem; display: flex; align-items: center; }
-  #lh-inline-lesson .lh-confidence-rail { position: absolute; left: 8px; right: 8px; height: 6px; border: 1px solid var(--border, #434343); border-radius: 999px; pointer-events: none; }
-  #lh-inline-lesson .lh-confidence input { appearance: none; -webkit-appearance: none; background: transparent; width: 100%; min-width: 0; height: 2.75rem; margin: 0; position: relative; cursor: pointer; }
-  #lh-inline-lesson .lh-confidence input::-webkit-slider-runnable-track { background: transparent; height: 6px; }
-  #lh-inline-lesson .lh-confidence input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--lh-confidence-color); border: 1px solid var(--border, #434343); }
-  #lh-inline-lesson .lh-confidence input::-moz-range-track { background: transparent; height: 6px; }
-  #lh-inline-lesson .lh-confidence input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--lh-confidence-color); border: 1px solid var(--border, #434343); }
-  #lh-inline-lesson .lh-confidence-track:has(input:disabled) { opacity: .4; }
-  #lh-inline-lesson .lh-confidence output { min-width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
-  #lh-inline-lesson .lh-submit { background: var(--foreground); color: var(--background, var(--card)); border: 1px solid var(--foreground); border-radius: .4rem; padding: .6rem .9rem; }
-  #lh-inline-lesson .lh-submit:disabled { opacity: .45; cursor: default; }
-  #lh-inline-lesson .lh-close, #lh-inline-lesson .lh-reveal, #lh-inline-lesson .lh-resume { background: transparent; border: 0; padding: .5rem 0; }
-  #lh-inline-lesson .lh-reveal { width: 100%; text-align: left; font-weight: 500; }
-  #lh-inline-lesson .lh-plan { margin: .9rem 0; }
-  #lh-inline-lesson [data-learning-answer-why] { margin: .75rem 0; padding: .5rem .75rem; border: 1px solid var(--border, #434343); border-radius: .5rem; }
-  #lh-inline-lesson .lh-answer-record { padding: 1rem; border: 1px solid var(--border, #434343); border-radius: .75rem; margin: .75rem 0; }
-  #lh-inline-lesson .lh-answer-option { border: 1px solid var(--border, #434343); border-radius: .5rem; padding: .5rem .75rem; }
-  #lh-inline-lesson .lh-answer-option[data-correct="true"] { border-color: #22c55e; }
-  #lh-inline-lesson .lh-answer-option[data-graded="true"][data-selected="true"][data-correct="false"] { border-color: #ef4444; }
-  #lh-inline-lesson .lh-answered-confidence { display: flex; align-items: center; gap: .75rem; }
-  #lh-inline-lesson .lh-static-confidence-rail { display: block; height: 6px; flex: 1; border: 1px solid var(--border, #434343); border-radius: 999px; }
-  #lh-inline-lesson .lh-plan summary { cursor: var(--cursor-interaction, pointer); }
-  #lh-inline-lesson .lh-plan ol { padding-left: 1.4rem; }
-  #lh-inline-lesson button:focus-visible, #lh-inline-lesson textarea:focus-visible, #lh-inline-lesson input:focus-visible { outline: 2px solid var(--ring, #8d8d8d); outline-offset: 2px; }
-  #lh-inline-lesson button { min-height: 2.75rem; }
-  #lh-inline-lesson [role="alert"] { color: var(--destructive, var(--foreground)); }
-  @media (max-width: 400px) { #lh-inline-lesson .lh-footer { align-items: stretch; } #lh-inline-lesson .lh-submit { width: 100%; } }
+  /* LearnHarness unified lesson-card stylesheet.
+     Shared by T3 MCP App (t3/workbench-app.html) and native standalone builds. */
+  :root {
+    color-scheme: light dark;
+  }
+  :is(#lh-inline-lesson, #lh-flashcards, #lh-materials, #lh-options, #lh-notice, #lh-save-draft) {
+    --lh-fg: var(--foreground, CanvasText);
+    --lh-bg: var(--background, Canvas);
+    --lh-card: var(--card, var(--lh-bg));
+    --lh-ink-2: var(--muted-foreground, color-mix(in oklab, var(--lh-fg) 68%, var(--lh-bg)));
+    --lh-ink-3: color-mix(in oklab, var(--lh-fg) 46%, var(--lh-bg));
+    --lh-surface-1: color-mix(in oklab, var(--lh-card) 80%, color-mix(in oklab, var(--lh-fg) 3.5%, var(--lh-bg)));
+    --lh-surface-2: color-mix(in oklab, var(--lh-fg) 6.5%, var(--lh-bg));
+    --lh-surface-3: color-mix(in oklab, var(--lh-fg) 14%, var(--lh-bg));
+    --lh-well: var(--lh-bg);
+    --lh-border-base: var(--border, color-mix(in oklab, var(--lh-fg) 22%, var(--lh-bg)));
+    --lh-line: color-mix(in oklab, var(--lh-border-base) 76%, transparent);
+    --lh-line-subtle: color-mix(in oklab, var(--lh-border-base) 46%, transparent);
+    --lh-line-strong: light-dark(
+      color-mix(in oklab, var(--lh-fg) 46%, var(--lh-bg)),
+      color-mix(in oklab, var(--lh-fg) 34%, var(--lh-bg))
+    );
+    --lh-border: var(--lh-line);
+    --lh-ring: var(--ring, light-dark(#52525b, #a1a1aa));
+    --lh-halo: color-mix(in oklab, var(--lh-fg) 14%, transparent);
+    --lh-good: light-dark(#15803d, #4ade80);
+    --lh-good-bg: color-mix(in oklab, var(--lh-good) 11%, transparent);
+    --lh-good-line: color-mix(in oklab, var(--lh-good) 45%, transparent);
+    --lh-bad: light-dark(#b91c1c, #f87171);
+    --lh-bad-bg: color-mix(in oklab, var(--lh-bad) 11%, transparent);
+    --lh-bad-line: color-mix(in oklab, var(--lh-bad) 45%, transparent);
+    --lh-warn: light-dark(#b45309, #fbbf24);
+    --lh-conf-0: light-dark(#b91c1c, #f87171);
+    --lh-conf-1: light-dark(#c2410c, #fb923c);
+    --lh-conf-2: light-dark(#a16207, #facc15);
+    --lh-conf-3: light-dark(#4d7c0f, #a3e635);
+    --lh-conf-4: light-dark(#15803d, #4ade80);
+    --lh-conf-5: light-dark(#047857, #34d399);
+    --lh-rail-tick: var(--lh-bg);
+    --lh-r-chip: 5px;
+    --lh-r-ctl: 8px;
+    --lh-r-panel: 12px;
+    --lh-ctl-h: 36px;
+    --lh-option-h: 42px;
+    --lh-dock-bg: var(--lh-surface-1);
+    --lh-dock-line: var(--lh-line);
+    --lh-dock-pad: 16px 18px;
+    --lh-transition: 120ms cubic-bezier(.2, .8, .2, 1);
+    color: var(--lh-fg);
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+
+  #lh-inline-lesson {
+    container: lh-lesson / inline-size;
+    font-size: 1rem;
+    line-height: 1.5;
+    max-width: 48rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #lh-inline-lesson *, #lh-flashcards *, #lh-materials *, #lh-options * {
+    box-sizing: border-box;
+  }
+
+  #lh-inline-lesson h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin: 0.75rem 0 0.45rem;
+  }
+
+  #lh-inline-lesson p {
+    overflow-wrap: anywhere;
+  }
+
+  #lh-inline-lesson p:not(.lh-prose p) {
+    white-space: pre-wrap;
+  }
+
+  #lh-inline-lesson button,
+  #lh-inline-lesson textarea,
+  #lh-inline-lesson input,
+  #lh-inline-lesson select,
+  #lh-options button,
+  #lh-materials button,
+  #lh-save-draft {
+    font: inherit;
+    color: inherit;
+  }
+
+  #lh-inline-lesson button,
+  #lh-options button,
+  #lh-materials button,
+  #lh-save-draft {
+    cursor: var(--cursor-interaction, pointer);
+  }
+
+  /* Teaching lead-in prose */
+  #lh-inline-lesson .lh-teaching {
+    font-size: 0.96875rem;
+    line-height: 1.58;
+    max-inline-size: 68ch;
+    margin-block-end: 16px;
+    color: color-mix(in oklab, var(--lh-fg) 90%, var(--lh-ink-2));
+    text-wrap: pretty;
+  }
+
+  /* Active question dock */
+  #lh-inline-lesson .lh-dock {
+    background: var(--lh-dock-bg);
+    border: 1px solid var(--lh-dock-line);
+    border-radius: var(--lh-r-panel);
+    padding: var(--lh-dock-pad);
+  }
+
+  #lh-inline-lesson .lh-dock:has(> .lh-reveal) {
+    padding: 6px 14px;
+  }
+
+  #lh-inline-lesson .lh-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-block-end: 12px;
+  }
+
+  #lh-inline-lesson .lh-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.71875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--lh-ink-2);
+    margin-inline-end: auto;
+  }
+
+  #lh-inline-lesson .lh-kind::before {
+    content: "";
+    inline-size: 10px;
+    block-size: 1.5px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  /* Responsive 2-column workbench (top-aligned figure, no full-height divider) */
+  #lh-inline-lesson .lh-workbench {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+  }
+
+  #lh-inline-lesson .lh-workbench > * {
+    min-inline-size: 0;
+  }
+
+  #lh-inline-lesson .lh-workbench > :first-child {
+    display: grid;
+    gap: 12px;
+  }
+
+  #lh-inline-lesson .lh-workbench > :first-child :is(img, svg) {
+    display: block;
+    max-inline-size: 100%;
+    height: auto;
+    border-radius: var(--lh-r-ctl);
+  }
+
+  @container lh-lesson (min-width: 37.5rem) {
+    #lh-inline-lesson .lh-workbench {
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+      gap: 22px;
+    }
+  }
+
+  /* Question stem */
+  #lh-inline-lesson .lh-question-text {
+    font-size: 1.0625rem;
+    font-weight: 580;
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+    color: var(--lh-fg);
+    margin-block-end: 14px;
+    text-wrap: pretty;
+  }
+
+  #lh-inline-lesson .lh-question-text .lh-prose,
+  #lh-inline-lesson .lh-question-text.lh-prose {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  #lh-inline-lesson .lh-question-text p {
+    margin: 0;
+  }
+
+  #lh-inline-lesson .lh-secondary {
+    display: block;
+    color: var(--lh-ink-2);
+  }
+
+  /* Choice group & option rows (covers button.lh-option and div[role=button].lh-option) */
+  #lh-inline-lesson [role="group"] {
+    display: grid;
+    gap: 6px;
+    margin-block: 0 14px;
+  }
+
+  #lh-inline-lesson .lh-option {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 11px;
+    row-gap: 3px;
+    align-items: start;
+    width: 100%;
+    min-height: var(--lh-option-h);
+    padding: 9px 12px;
+    margin: 0;
+    border: 1px solid var(--lh-line);
+    border-radius: var(--lh-r-ctl);
+    background: var(--lh-well);
+    color: var(--lh-fg);
+    text-align: left;
+    font-size: 0.9375rem;
+    font-weight: 450;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+    cursor: var(--cursor-interaction, pointer);
+    transition: background var(--lh-transition), border-color var(--lh-transition), box-shadow var(--lh-transition);
+  }
+
+  @media (hover: hover) {
+    #lh-inline-lesson .lh-option:hover:where(:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"])) {
+      background: var(--lh-surface-2);
+      border-color: var(--lh-line-strong);
+    }
+  }
+
+  #lh-inline-lesson .lh-option[aria-pressed="true"] {
+    background: var(--lh-surface-2);
+    border-color: var(--lh-fg);
+    box-shadow: inset 0 0 0 0.5px var(--lh-fg);
+  }
+
+  #lh-inline-lesson .lh-option-key {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 22px;
+    block-size: 22px;
+    margin-block-start: 0.5px;
+    border: 1px solid var(--lh-line);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--lh-ink-2);
+    background: var(--lh-surface-1);
+    transition: background var(--lh-transition), color var(--lh-transition), border-color var(--lh-transition);
+  }
+
+  #lh-inline-lesson [aria-label^="Choose all"] .lh-option-key {
+    border-radius: var(--lh-r-chip);
+  }
+
+  #lh-inline-lesson .lh-option[aria-pressed="true"] .lh-option-key {
+    background: var(--lh-fg);
+    color: var(--lh-bg);
+    border-color: transparent;
+  }
+
+  #lh-inline-lesson .lh-choice-text {
+    display: block;
+    min-width: 0;
+  }
+
+  #lh-inline-lesson .lh-choice-desc {
+    grid-column: 2;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  /* Quiet secondary choices ("I don't know", "Other…") */
+  #lh-inline-lesson .lh-option.lh-option-ghost {
+    display: flex;
+    align-items: center;
+    min-height: var(--lh-ctl-h);
+    padding: 6px 11px;
+    border-style: dashed;
+    border-color: var(--lh-line-subtle);
+    background: transparent;
+    color: var(--lh-ink-2);
+    font-size: 0.875rem;
+  }
+
+  #lh-inline-lesson .lh-option[data-dont-know] {
+    margin-block-start: 4px;
+  }
+
+  @media (hover: hover) {
+    #lh-inline-lesson .lh-option.lh-option-ghost:hover:where(:not(:disabled):not([aria-pressed="true"])) {
+      background: var(--lh-surface-2);
+      border-style: solid;
+      border-color: var(--lh-line-strong);
+      color: var(--lh-fg);
+    }
+  }
+
+  #lh-inline-lesson .lh-option.lh-option-ghost[aria-pressed="true"] {
+    background: var(--lh-surface-2);
+    border-style: solid;
+    border-color: var(--lh-fg);
+    color: var(--lh-fg);
+    box-shadow: inset 0 0 0 0.5px var(--lh-fg);
+  }
+
+  /* Confidence slider & shared rail */
+  #lh-inline-lesson .lh-confidence {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+
+  #lh-inline-lesson .lh-confidence > span:first-child {
+    font-size: 0.71875rem;
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--lh-ink-2);
+  }
+
+  #lh-inline-lesson .lh-confidence-track {
+    position: relative;
+    flex: 1;
+    min-width: 6rem;
+    height: 32px;
+    display: flex;
+    align-items: center;
+  }
+
+  #lh-inline-lesson .lh-confidence-rail,
+  #lh-inline-lesson .lh-static-confidence-rail {
+    height: 5px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--lh-surface-3);
+    background-image:
+      linear-gradient(90deg, var(--lh-conf-color, var(--lh-fg)) 0%, var(--lh-conf-color, var(--lh-fg)) var(--lh-conf, 50%), transparent var(--lh-conf, 50%), transparent 100%),
+      linear-gradient(90deg, var(--lh-rail-tick), var(--lh-rail-tick)),
+      linear-gradient(90deg, var(--lh-rail-tick), var(--lh-rail-tick)),
+      linear-gradient(90deg, var(--lh-rail-tick), var(--lh-rail-tick)),
+      linear-gradient(90deg, var(--lh-rail-tick), var(--lh-rail-tick));
+    background-size: 100% 100%, 1.5px 100%, 1.5px 100%, 1.5px 100%, 1.5px 100%;
+    background-position: 0 0, 30% 0, 50% 0, 70% 0, 90% 0;
+    background-repeat: no-repeat;
+  }
+
+  #lh-inline-lesson .lh-confidence-rail {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    pointer-events: none;
+  }
+
+  #lh-inline-lesson .lh-confidence input {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    margin: 0;
+    position: relative;
+    cursor: pointer;
+  }
+
+  #lh-inline-lesson .lh-confidence input::-webkit-slider-runnable-track {
+    background: transparent;
+    height: 5px;
+  }
+
+  #lh-inline-lesson .lh-confidence input::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -5.5px;
+    border-radius: 50%;
+    background: var(--lh-bg);
+    border: 2.5px solid var(--lh-confidence-color, var(--lh-fg));
+    box-shadow: 0 1px 3px color-mix(in oklab, #000 26%, transparent);
+    transition: transform var(--lh-transition), box-shadow var(--lh-transition);
+  }
+
+  #lh-inline-lesson .lh-confidence input::-moz-range-track {
+    background: transparent;
+    height: 5px;
+  }
+
+  #lh-inline-lesson .lh-confidence input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--lh-bg);
+    border: 2.5px solid var(--lh-confidence-color, var(--lh-fg));
+    box-shadow: 0 1px 3px color-mix(in oklab, #000 26%, transparent);
+    transition: transform var(--lh-transition), box-shadow var(--lh-transition);
+  }
+
+  @media (hover: hover) {
+    #lh-inline-lesson .lh-confidence input:not(:disabled):hover::-webkit-slider-thumb {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--lh-confidence-color, var(--lh-fg)) 20%, transparent);
+    }
+    #lh-inline-lesson .lh-confidence input:not(:disabled):hover::-moz-range-thumb {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--lh-confidence-color, var(--lh-fg)) 20%, transparent);
+    }
+  }
+
+  #lh-inline-lesson .lh-confidence-track:has(input:disabled) {
+    opacity: 0.4;
+  }
+
+  #lh-inline-lesson .lh-confidence output {
+    min-width: 3rem;
+    text-align: right;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--lh-fg);
+  }
+
+  /* Field label & textarea */
+  #lh-inline-lesson .lh-field {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0;
+  }
+
+  #lh-inline-lesson .lh-field-label {
+    font-size: 0.71875rem;
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--lh-ink-2);
+  }
+
+  #lh-inline-lesson textarea:not([data-code-source]) {
+    box-sizing: border-box;
+    width: 100%;
+    resize: vertical;
+    padding: 10px 12px;
+    border: 1px solid var(--lh-line-strong);
+    border-radius: var(--lh-r-ctl);
+    background: var(--lh-well);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    transition: border-color var(--lh-transition), box-shadow var(--lh-transition);
+  }
+
+  @supports (field-sizing: content) {
+    #lh-inline-lesson textarea:not([data-code-source]) {
+      field-sizing: content;
+      min-block-size: 3lh;
+      max-block-size: 14lh;
+    }
+  }
+
+  #lh-inline-lesson textarea::placeholder {
+    color: var(--lh-ink-2);
+    opacity: 0.85;
+  }
+
+  #lh-inline-lesson textarea:not([data-code-source]):focus {
+    outline: none;
+    border-color: var(--lh-fg);
+    box-shadow: 0 0 0 3px var(--lh-halo);
+  }
+
+  #lh-inline-lesson[data-lh-input="pointer"] textarea:not([data-code-source]):focus {
+    box-shadow: none;
+  }
+
+  /* Drawing pad */
+  #lh-inline-lesson .lh-drawing {
+    margin: 10px 0 0;
+    border-block-start: 0;
+  }
+
+  #lh-inline-lesson .lh-drawing-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 10px;
+  }
+
+  #lh-inline-lesson .lh-tool {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border: 1px solid var(--lh-line);
+    border-radius: var(--lh-r-chip);
+    background: var(--lh-well);
+    color: var(--lh-ink-2);
+    transition: background var(--lh-transition), color var(--lh-transition), border-color var(--lh-transition);
+  }
+
+  #lh-inline-lesson .lh-tool[data-tool="undo"] {
+    margin-inline-start: auto;
+  }
+
+  #lh-inline-lesson .lh-tool:is([data-tool="undo"], [data-tool="clear"]) {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  @media (hover: hover) {
+    #lh-inline-lesson .lh-tool:hover:where(:not(:disabled):not([aria-pressed="true"])) {
+      color: var(--lh-fg);
+      background: var(--lh-surface-2);
+      border-color: var(--lh-line);
+    }
+  }
+
+  #lh-inline-lesson .lh-tool[aria-pressed="true"] {
+    background: var(--lh-fg);
+    color: var(--lh-bg);
+    border-color: transparent;
+  }
+
+  #lh-inline-lesson .lh-tool:disabled {
+    opacity: 0.36;
+    cursor: default;
+  }
+
+  #lh-inline-lesson .lh-drawing-board {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    aspect-ratio: 5 / 3;
+    border: 1px solid var(--lh-line-strong);
+    border-radius: var(--lh-r-ctl);
+    background-color: var(--lh-well);
+    background-image: radial-gradient(color-mix(in oklab, var(--lh-fg) 13%, transparent) 1px, transparent 1.15px);
+    background-size: 16px 16px;
+  }
+
+  /* Footer & actions */
+  #lh-inline-lesson .lh-footer-hint {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--lh-ink-2);
+    margin: 12px 0 0;
+    text-align: right;
+  }
+
+  #lh-inline-lesson .lh-footer-hint kbd {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    padding: 1px 5px;
+    border: 1px solid var(--lh-line);
+    border-radius: 4px;
+    background: var(--lh-surface-2);
+    color: var(--lh-fg);
+  }
+
+  #lh-inline-lesson .lh-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    flex-wrap: wrap;
+    border-block-start: 1px solid var(--lh-line-subtle);
+    padding-block-start: 12px;
+    margin-block-start: 10px;
+  }
+
+  #lh-inline-lesson .lh-footer > .lh-submit {
+    margin-inline-start: auto;
+  }
+
+  #lh-inline-lesson .lh-submit {
+    min-height: var(--lh-ctl-h);
+    padding: 0 16px;
+    border-radius: var(--lh-r-ctl);
+    background: var(--lh-fg);
+    color: var(--lh-bg);
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 560;
+    letter-spacing: -0.005em;
+    transition: opacity var(--lh-transition), background var(--lh-transition);
+  }
+
+  @media (hover: hover) {
+    #lh-inline-lesson .lh-submit:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+  }
+
+  #lh-inline-lesson .lh-submit:disabled {
+    background: var(--lh-surface-2);
+    color: var(--lh-ink-3);
+    border-color: var(--lh-line);
+    opacity: 1;
+    cursor: default;
+  }
+
+  #lh-inline-lesson .lh-close,
+  #lh-inline-lesson .lh-reveal,
+  #lh-inline-lesson .lh-resume {
+    background: transparent;
+    border: 0;
+    padding: 4px 2px;
+    min-height: 32px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--lh-ink-2);
+    transition: color var(--lh-transition);
+  }
+
+  @media (hover: hover) {
+    #lh-inline-lesson .lh-close:hover,
+    #lh-inline-lesson .lh-reveal:hover,
+    #lh-inline-lesson .lh-resume:hover {
+      color: var(--lh-fg);
+    }
+  }
+
+  #lh-inline-lesson .lh-reveal {
+    width: 100%;
+    text-align: left;
+    color: var(--lh-fg);
+    font-size: 0.9375rem;
+    font-weight: 550;
+  }
+
+  /* Settled answer record */
+  #lh-inline-lesson .lh-answer-record {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--lh-line);
+    border-radius: var(--lh-r-panel);
+    background: var(--lh-surface-1);
+    margin: 10px 0;
+  }
+
+  #lh-inline-lesson .lh-answer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  #lh-inline-lesson .lh-answer-question {
+    font-size: 0.9375rem;
+    font-weight: 560;
+    line-height: 1.42;
+    color: var(--lh-fg);
+  }
+
+  #lh-inline-lesson .lh-answer-question p {
+    margin: 0;
+  }
+
+  #lh-inline-lesson [data-answer-verdict] {
+    justify-self: start;
+    margin: 0;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid var(--lh-line);
+    background: var(--lh-surface-2);
+    color: var(--lh-ink-2);
+  }
+
+  #lh-inline-lesson [data-answer-verdict][data-verdict="correct"] {
+    color: var(--lh-good);
+    background: var(--lh-good-bg);
+    border-color: var(--lh-good-line);
+  }
+
+  #lh-inline-lesson [data-answer-verdict][data-verdict="correct"]::before {
+    content: "✓ ";
+  }
+
+  #lh-inline-lesson [data-answer-verdict][data-verdict="incorrect"] {
+    color: var(--lh-bad);
+    background: var(--lh-bad-bg);
+    border-color: var(--lh-bad-line);
+  }
+
+  #lh-inline-lesson [data-answer-verdict][data-verdict="incorrect"]::before {
+    content: "✕ ";
+  }
+
+  #lh-inline-lesson .lh-answer-options {
+    display: grid;
+    gap: 6px;
+  }
+
+  #lh-inline-lesson .lh-answer-option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 8px 11px;
+    border: 1px solid var(--lh-line-subtle);
+    border-inline-start: 3px solid var(--lh-line);
+    border-radius: var(--lh-r-chip);
+    background: var(--lh-well);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  #lh-inline-lesson .lh-answer-option[data-correct="true"] {
+    border-color: var(--lh-good-line);
+    border-inline-start-color: var(--lh-good);
+    background: var(--lh-good-bg);
+  }
+
+  #lh-inline-lesson .lh-answer-option[data-graded="true"][data-selected="true"][data-correct="false"] {
+    border-color: var(--lh-bad-line);
+    border-inline-start-color: var(--lh-bad);
+    background: var(--lh-bad-bg);
+  }
+
+  #lh-inline-lesson .lh-answer-label {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  #lh-inline-lesson .lh-answer-tags {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  #lh-inline-lesson .lh-tag {
+    font-size: 0.6875rem;
+    font-weight: 560;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--lh-surface-3);
+    color: var(--lh-fg);
+  }
+
+  #lh-inline-lesson .lh-tag[data-tag="correct"] {
+    background: var(--lh-good-bg);
+    color: var(--lh-good);
+  }
+
+  #lh-inline-lesson .lh-answered-confidence {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8125rem;
+    color: var(--lh-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #lh-inline-lesson .lh-static-confidence-rail {
+    display: block;
+    flex: 1;
+  }
+
+  #lh-inline-lesson .lh-answered-confidence-value {
+    font-weight: 600;
+    color: var(--lh-fg);
+  }
+
+  #lh-inline-lesson [data-answer-why],
+  #lh-inline-lesson [data-learning-answer-why] {
+    margin: 2px 0 0;
+    padding: 6px 10px;
+    border: 1px solid var(--lh-line-subtle);
+    border-radius: var(--lh-r-ctl);
+    background: var(--lh-well);
+  }
+
+  /* Unified disclosures across lesson & host shell */
+  #lh-inline-lesson .lh-plan,
+  #lh-inline-lesson [data-previous-answer],
+  #lh-inline-lesson [data-assessment],
+  #lh-inline-lesson [data-knowledge],
+  #lh-materials,
+  #lh-options {
+    border-block-start: 1px solid var(--lh-line-subtle);
+    margin-block: 10px 0;
+    padding-block-start: 2px;
+  }
+
+  :is(#lh-inline-lesson details, .lh-flashcards, .lh-flashcards details, details#lh-materials, details#lh-options) > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 2px;
+    font-size: 0.84375rem;
+    font-weight: 500;
+    color: var(--lh-ink-2);
+    cursor: var(--cursor-interaction, pointer);
+    list-style: none;
+    user-select: none;
+    transition: color var(--lh-transition);
+  }
+
+  :is(#lh-inline-lesson details, .lh-flashcards, .lh-flashcards details, details#lh-materials, details#lh-options) > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  :is(#lh-inline-lesson details, .lh-flashcards, .lh-flashcards details, details#lh-materials, details#lh-options) > summary::before {
+    content: "";
+    inline-size: 5px;
+    block-size: 5px;
+    flex-shrink: 0;
+    border-inline-end: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--lh-transition);
+  }
+
+  :is(#lh-inline-lesson details[open], .lh-flashcards[open], .lh-flashcards details[open], details#lh-materials[open], details#lh-options[open]) > summary::before {
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  :is(#lh-inline-lesson details[open], .lh-flashcards[open], .lh-flashcards details[open], details#lh-materials[open], details#lh-options[open]) > summary {
+    color: var(--lh-fg);
+  }
+
+  @media (hover: hover) {
+    :is(#lh-inline-lesson details, .lh-flashcards, .lh-flashcards details, details#lh-materials, details#lh-options) > summary:hover {
+      color: var(--lh-fg);
+    }
+  }
+
+  #lh-inline-lesson .lh-plan > :not(summary),
+  #lh-inline-lesson [data-assessment] > :not(summary),
+  #lh-inline-lesson [data-knowledge] > :not(summary) {
+    margin-inline-start: 16px;
+  }
+
+  /* Lesson plan stepper */
+  #lh-inline-lesson .lh-plan ol {
+    list-style: none;
+    counter-reset: lh-step;
+    padding: 4px 0 2px;
+    margin-block: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  #lh-inline-lesson .lh-plan li {
+    counter-increment: lh-step;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--lh-ink-2);
+  }
+
+  #lh-inline-lesson .lh-plan li::before {
+    content: counter(lh-step);
+    display: inline-grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid var(--lh-line);
+    background: var(--lh-surface-1);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--lh-ink-2);
+  }
+
+  #lh-inline-lesson .lh-plan li[data-plan-state="current"] {
+    color: var(--lh-fg);
+    font-weight: 550;
+  }
+
+  #lh-inline-lesson .lh-plan li[data-plan-state="current"]::before {
+    background: var(--lh-fg);
+    color: var(--lh-bg);
+    border-color: transparent;
+  }
+
+  #lh-inline-lesson .lh-plan li[data-plan-state="done"]::before,
+  #lh-inline-lesson .lh-plan li[data-plan-state="completed"]::before {
+    background: var(--lh-good-bg);
+    color: var(--lh-good);
+    border-color: var(--lh-good-line);
+  }
+
+  #lh-inline-lesson .lh-plan-title {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  #lh-inline-lesson .lh-plan-badge {
+    font-size: 0.71875rem;
+    color: var(--lh-ink-2);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  #lh-inline-lesson .lh-plan li[data-plan-state="current"] .lh-plan-badge {
+    color: var(--lh-fg);
+    background: var(--lh-surface-3);
+    font-weight: 560;
+  }
+
+  /* Host shell controls (#lh-notice, #lh-save-draft, #lh-options, #lh-jobs) */
+  #lh-notice {
+    color: var(--lh-ink-2);
+    margin: 8px 0 0;
+    font-size: 0.84375rem;
+  }
+
+  #lh-notice:empty,
+  #lh-inline-lesson [data-status]:empty {
+    margin: 0;
+    height: 0;
+  }
+
+  #lh-inline-lesson [data-status] {
+    font-size: 0.84375rem;
+    color: var(--lh-ink-2);
+    margin: 8px 0 0;
+  }
+
+  #lh-inline-lesson [role="alert"],
+  #lh-notice[role="alert"] {
+    color: var(--lh-bad);
+    margin-block: 8px;
+  }
+
+  #lh-save-draft:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 0 11px;
+    margin: 10px 0 2px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: var(--lh-r-ctl);
+    background: var(--lh-surface-1);
+    border: 1px solid var(--lh-line);
+    color: var(--lh-fg);
+    transition: background var(--lh-transition), border-color var(--lh-transition);
+  }
+
+  #lh-save-draft:not([hidden])::before {
+    content: "";
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 999px;
+    background: var(--lh-warn);
+  }
+
+  #lh-options > button,
+  #lh-jobs button {
+    min-height: 32px;
+    padding: 0 11px;
+    margin: 6px 8px 2px 16px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    background: var(--lh-surface-1);
+    border: 1px solid var(--lh-line);
+    border-radius: var(--lh-r-ctl);
+    color: var(--lh-fg);
+  }
+
+  @media (hover: hover) {
+    #lh-save-draft:hover:not(:disabled),
+    #lh-options > button:hover:not(:disabled),
+    #lh-jobs button:hover:not(:disabled) {
+      background: var(--lh-surface-2);
+      border-color: var(--lh-line-strong);
+    }
+  }
+
+  #lh-save-draft:disabled,
+  #lh-options > button:disabled,
+  #lh-jobs button:disabled {
+    opacity: 0.48;
+    cursor: default;
+  }
+
+  #lh-jobs {
+    overflow-wrap: anywhere;
+    padding-inline-start: 16px;
+  }
+
+  /* Focus hygiene: crisp keyboard rings; zero incidental mouse focus outlines */
+  :is(#lh-inline-lesson, #lh-flashcards, #lh-materials, #lh-options, #lh-save-draft) :is(button, summary, select, input, textarea, [role="button"]):focus-visible,
+  #lh-save-draft:focus-visible {
+    outline: 2px solid var(--lh-ring);
+    outline-offset: 2px;
+  }
+
+  :is(#lh-inline-lesson[data-lh-input="pointer"], :root[data-lh-input="pointer"]) :is(button, summary, select, input, textarea, [role="button"]):is(:focus, :focus-visible),
+  :root[data-lh-input="pointer"] #lh-save-draft:is(:focus, :focus-visible) {
+    outline: none;
+  }
+
+  /* Coarse pointer comfort targets */
+  @media (pointer: coarse) {
+    :is(#lh-inline-lesson, #lh-flashcards, #lh-materials, #lh-options, #lh-save-draft) {
+      --lh-ctl-h: 44px;
+      --lh-option-h: 46px;
+    }
+    #lh-inline-lesson .lh-confidence-track,
+    #lh-inline-lesson .lh-confidence input {
+      height: 44px;
+    }
+    :is(#lh-inline-lesson details, .lh-flashcards, .lh-flashcards details, details#lh-materials, details#lh-options) > summary,
+    #lh-inline-lesson .lh-tool,
+    #lh-inline-lesson .lh-close,
+    #lh-save-draft,
+    #lh-options > button,
+    #lh-jobs button {
+      min-height: 44px;
+    }
+    #lh-inline-lesson textarea:not([data-code-source]) {
+      font-size: 1rem;
+    }
+  }
+
+  /* Narrow container adjustments */
+  @media (max-width: 420px) {
+    #lh-inline-lesson .lh-footer-hint {
+      text-align: left;
+    }
+    #lh-inline-lesson .lh-footer {
+      align-items: stretch;
+    }
+    #lh-inline-lesson .lh-footer > .lh-submit {
+      margin-inline-start: 0;
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #lh-save-draft,
+    :is(#lh-inline-lesson, #lh-flashcards, #lh-materials, #lh-options, #lh-save-draft) *,
+    :is(#lh-inline-lesson, #lh-flashcards, #lh-materials, #lh-options, #lh-save-draft) *::before,
+    :is(#lh-inline-lesson, #lh-flashcards, #lh-materials, #lh-options, #lh-save-draft) *::after {
+      transition-duration: 0.01ms !important;
+    }
+    #lh-inline-lesson .lh-confidence input::-webkit-slider-thumb {
+      transition-duration: 0.01ms !important;
+    }
+    #lh-inline-lesson .lh-confidence input::-moz-range-thumb {
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    #lh-inline-lesson textarea:not([data-code-source]):focus,
+    #lh-save-draft:is(:focus, :focus-visible),
+    :root[data-lh-input="pointer"] #lh-save-draft:is(:focus, :focus-visible),
+    :is(#lh-inline-lesson, #lh-flashcards, #lh-materials, #lh-options, #lh-save-draft) :is(button, summary, select, input, textarea, [role="button"]):focus-visible,
+    :is(#lh-inline-lesson[data-lh-input="pointer"], :root[data-lh-input="pointer"]) :is(button, summary, select, input, textarea, [role="button"]):is(:focus, :focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    #lh-inline-lesson .lh-option[aria-pressed="true"] {
+      border: 2px solid Highlight;
+      padding: 8px 11px;
+    }
+    #lh-inline-lesson .lh-option.lh-option-ghost[aria-pressed="true"] {
+      border: 2px solid Highlight;
+      padding: 5px 10px;
+    }
+    #lh-inline-lesson .lh-option[aria-pressed="true"] .lh-option-key,
+    #lh-inline-lesson .lh-tool[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+    #lh-inline-lesson .lh-confidence-rail,
+    #lh-inline-lesson .lh-static-confidence-rail {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      border: 1px solid CanvasText;
+      background-image: linear-gradient(90deg, CanvasText 0%, CanvasText var(--lh-conf, 50%), transparent var(--lh-conf, 50%));
+    }
+    #lh-inline-lesson .lh-drawing-board,
+    #lh-inline-lesson .lh-submit,
+    #lh-inline-lesson [data-answer-verdict] {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>
 <div id="lh-inline-lesson" aria-label="Learning interaction"></div>
 <!-- INLINE_PAYLOAD -->

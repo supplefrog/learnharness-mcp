@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Standard MCP Apps client for the existing controls, not a T3 frontend fork.
 import { mountInline } from '../inline/inline-client.mjs';
+import { bindInputModality } from '../inline/lesson-layout.mjs';
 import { readArtifact } from '../inline/artifacts.mjs';
 import {createHostRichRenderer} from './rich-fragment.mjs';
 import {mountFlashcards} from '../inline/flashcards-client.mjs';
@@ -19,6 +20,7 @@ const {mount:mountRichFragment}=createHostRichRenderer(async(family,source)=>{
 const jobRich=createRichScope(mountRichFragment);
 let flashcards=null;
 const flashcardSection=document.querySelector('#lh-flashcards');
+bindInputModality(document.documentElement);
 let sentThinking=null;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const byteSize=v=>new TextEncoder().encode(JSON.stringify(v)).length;
@@ -54,17 +56,28 @@ async function call(name,args) {
   if(result?.isError)throw new Error('Learning tool refused the operation. Inspect the owning thread; no automatic retry.');
   return result;
 }
+const appliedThemeVars=new Set();
 function applyTheme(context) {
   if(context?.theme==='light'||context?.theme==='dark')document.documentElement.style.colorScheme=context.theme;
-  for(const [key,value]of Object.entries(context?.styles?.variables??{}))
-    if(/^--[a-zA-Z0-9_-]{1,100}$/.test(key)&&typeof value==='string'&&value.length<=500)document.documentElement.style.setProperty(key,value);
+  else if(object(context)&&'theme' in context)document.documentElement.style.removeProperty('color-scheme');
+  if(object(context?.styles)&&'variables' in context.styles) {
+    const vars=object(context.styles.variables)?context.styles.variables:{};
+    const next=new Set();
+    for(const [key,value]of Object.entries(vars)) {
+      const trimmed=typeof value==='string'?value.trim():'';
+      if(/^--[a-zA-Z0-9_-]{1,100}$/.test(key)&&trimmed&&value.length<=500){document.documentElement.style.setProperty(key,trimmed);next.add(key);}
+    }
+    for(const key of appliedThemeVars)if(!next.has(key))document.documentElement.style.removeProperty(key);
+    appliedThemeVars.clear();
+    for(const key of next)appliedThemeVars.add(key);
+  }
   // T3 supplies MCP Apps semantic variables, not Hermes's short token names.
-  // Fixed aliases share the existing dock skin without changing either host.
-  const aliases={'--foreground':['--color-text-primary','light-dark(#23272e,#e6e6e6)'],'--background':['--color-background-primary','light-dark(#fff,#141414)'],
-    '--card':['--color-background-secondary','light-dark(#f5f6f7,#1c1c1c)'],'--muted-foreground':['--color-text-secondary','light-dark(#515960,#b8bfc7)'],
-    '--border':['--color-border-primary','light-dark(#c7cdd3,#434343)'],'--accent':['--color-background-tertiary','light-dark(#e9edf1,#2a2a2a)'],
-    '--destructive':['--color-text-danger','#ef4444'],'--ring':['--color-ring-primary','#8d8d8d']};
-  for(const [name,[target,fallback]]of Object.entries(aliases))document.documentElement.style.setProperty(name,`var(${target}, ${fallback})`);
+  // Preserve short tokens when a host explicitly supplies them.
+  const aliases={'--foreground':['--color-text-primary','light-dark(#181b20,#eceef1)'],'--background':['--color-background-primary','light-dark(#ffffff,#131517)'],
+    '--card':['--color-background-secondary','light-dark(#f5f6f8,#1b1e22)'],'--muted-foreground':['--color-text-secondary','light-dark(#59636e,#9aa3ae)'],
+    '--border':['--color-border-primary','light-dark(#d0d7de,#363b42)'],'--accent':['--color-background-tertiary','light-dark(#e9edf1,#262a30)'],
+    '--destructive':['--color-text-danger','light-dark(#b91c1c,#f87171)'],'--ring':['--color-ring-primary','light-dark(#52525b,#a1a1aa)']};
+  for(const [name,[target,fallback]]of Object.entries(aliases))if(!appliedThemeVars.has(name))document.documentElement.style.setProperty(name,`var(${target}, ${fallback})`);
 }
 async function send(action,bound) {
   if(action.chatId!==bound.chatId)throw new Error('Input belongs to another lesson.');

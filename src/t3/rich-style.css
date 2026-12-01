@@ -1,22 +1,25 @@
 /* SPDX-License-Identifier: AGPL-3.0-only
    Scoped port of LearnHarness globals.css prose / md-blocks geometry. */
-.lh-prose { font-family: var(--font-sans,system-ui,sans-serif); font-size: 16px; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
-.lh-prose :where(strong,b) { color: var(--foreground); font-weight: 700; }
-.lh-prose :where(em,i) { color: var(--foreground); }
-.lh-prose :where(h1,h2,h3,h4,h5,h6) { font-weight: 900; line-height: 1.3; margin: .75rem 0 .5rem; }
-.lh-prose h1 { font-size: 1.5rem; }.lh-prose h2 { font-size: 1.25rem; }.lh-prose :where(h3,h4,h5,h6) {font-size:1rem;}
+.lh-prose { font-family: var(--font-sans,system-ui,sans-serif); font-size: 0.96875rem; line-height: 1.58; min-width: 0; overflow-wrap: anywhere; }
+.lh-prose :where(strong,b) { color: var(--lh-fg, var(--foreground)); font-weight: 650; }
+.lh-prose :where(em,i) { color: var(--lh-fg, var(--foreground)); }
+.lh-prose :where(h1,h2,h3,h4,h5,h6) { font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; margin: .85rem 0 .45rem; }
+.lh-prose h1 { font-size: 1.375rem; }
+.lh-prose h2 { font-size: 1.1875rem; }
+.lh-prose :where(h3,h4,h5,h6) { font-size: 1rem; }
 .lh-prose :where(p,pre,ul,ol,blockquote,table) { margin: .5rem 0; }
-.lh-prose :where(ul,ol) { padding-left: 1.5rem; }
-.lh-prose ul {list-style:disc;}.lh-prose ol {list-style:decimal;}
-.lh-prose blockquote { padding: .5rem .75rem; border-left: 2px solid var(--border); }
-.lh-prose pre { padding: .75rem; border: 1px solid var(--border); border-radius: .5rem; white-space: pre; overflow: auto; max-width: 100%; }
-.lh-prose code { font-family: var(--font-mono,ui-monospace,monospace); font-size: .875em; }
-.lh-prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
-.lh-prose :where(th,td) { padding: .5rem .75rem; border-bottom: 1px solid var(--border); text-align: left; }
-.lh-prose th { font-weight: 700; }
-.lh-prose .katex-display { max-width:100%; overflow-x:auto; overflow-y:hidden; padding:.25rem 0; }
+.lh-prose :where(ul,ol) { padding-left: 1.4rem; }
+.lh-prose ul { list-style: disc; }
+.lh-prose ol { list-style: decimal; }
+.lh-prose blockquote { padding: .4rem .75rem; border-inline-start: 2px solid var(--lh-line-strong, var(--border)); color: var(--lh-ink-2, var(--muted-foreground)); }
+.lh-prose pre { padding: .75rem .9rem; border: 1px solid var(--lh-line, var(--border)); border-radius: var(--lh-r-ctl, .5rem); background: var(--lh-well, transparent); white-space: pre; overflow: auto; max-width: 100%; }
+.lh-prose code { font-family: var(--font-mono,ui-monospace,monospace); font-size: .85em; }
+.lh-prose :not(pre) > code { padding: .1em .36em; border-radius: 4px; background: var(--lh-surface-2, var(--accent, transparent)); border: 1px solid var(--lh-line-subtle, transparent); }
+.lh-prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .9375rem; }
+.lh-prose :where(th,td) { padding: .45rem .7rem; border-bottom: 1px solid var(--lh-line, var(--border)); text-align: left; }
+.lh-prose th { font-weight: 600; color: var(--lh-ink-2, var(--muted-foreground)); }
+.lh-prose .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
 .lh-prose :where(p:first-child,pre:first-child) { margin-top: 0; }
 .lh-prose :where(p:last-child,pre:last-child) { margin-bottom: 0; }
-.lh-prose img { max-width:100%; height:auto; }
-#lh-inline-lesson .lh-choice-text {display:block;min-width:0;}
-#lh-inline-lesson .lh-field textarea {font-family:var(--font-sans,system-ui,sans-serif);font-size:16px;line-height:1.25;}
+.lh-prose img { max-width: 100%; height: auto; }
+#lh-inline-lesson .lh-choice-text { display: block; min-width: 0; }

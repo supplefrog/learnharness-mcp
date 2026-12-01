@@ -1,5 +1,5 @@
 {
-  "name": "@learnharness/hermes-native-learning",
+  "name": "learnharness-mcp",
   "version": "0.1.0-dev",
   "private": true,
   "type": "module",

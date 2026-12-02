@@ -2,6 +2,15 @@
 
 Local stdio MCP server for LearnHarness lessons compatible with Codex, T3 Code, and generic MCP clients (`--host codex|generic --access connection`).
 
+## Architecture highlights
+
+- **Stdio MCP server (`src/mcp/server.mjs`):** Serves lesson state, practice turns, and UI resources over Model Context Protocol on Node 24 without a separate build step.
+- **Sandboxed coding runner (`src/coding.mjs`, `src/coding-worker.mjs`):** Executes learner submissions inside an isolated QuickJS WebAssembly runtime with CPU/capability isolation.
+- **FSRS spaced-repetition scheduler (`src/flashcards.mjs`):** Manages decks, reviews, and due scheduling backed by durable local lesson state.
+- **Optimistic concurrency:** State mutations validate `expectedRevision` tokens to prevent stale overwrites across clients and reconnects.
+- **Isolated notation renderer (`src/notation.mjs`, `src/notation-worker.mjs`):** Renders SMILES, ABC music notation, and TikZ diagrams in a separate worker process.
+- **Self-contained MCP App UIs (`t3/workbench-app.html`, `src/inline/`):** Serves prebuilt interactive HTML card bundles over `ui://learnharness/lesson-v6.html` (`58` passing tests across `10` core Node test files).
+
 ## Quick start
 
 Run with Node 24.12+ and an existing `@modelcontextprotocol/sdk` `1.32.0` installation:

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadConfiguration } from '../config.mjs';
+import { enrollLesson, addLessonMaterial } from '../enrollment.mjs';
 import { executeLearningCommand } from '../commands.mjs';
 import { readNativeView } from '../inline/host/native-session.mjs';
 import { FileSessionStore, requireState } from '../store.mjs';
@@ -113,7 +114,19 @@ export class T3LearningBoundary {
   }
   command(meta,args) {
     fields(args,['command']);requireState(object(args.command),'invalid_command','Use an explicit learning command.');
-    const command=args.command,b=this.binding(meta,command.chatId);
+    const command=args.command;
+    if(command.op==='enroll') {
+      const res=enrollLesson(this.configFile,command,{accessPolicy:this.accessPolicy});
+      if(res.shouldInit) {
+        const initRes=executeLearningCommand(this.binding(meta,command.chatId),{op:'init',chatId:command.chatId,title:command.title,goal:command.goal});
+        return {...initRes,enrolled:res.enrolled};
+      }
+      return {ok:true,enrolled:res.enrolled,initialized:false};
+    }
+    const b=this.binding(meta,command.chatId);
+    if(command.op==='material'&&command.action==='add') {
+      return addLessonMaterial(this.configFile,b,command);
+    }
     requireState(!['learner','list'].includes(command.op),'invalid_command','Use the bound input/catalogue tool.');
     return executeLearningCommand(b,command);
   }

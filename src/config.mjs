@@ -66,7 +66,7 @@ export function loadConfiguration(file, { allowEmptyLessons = false, accessPolic
     const materials=(item.materials??[]).map(material=>{
       requireState(material&&Object.keys(material).every(key=>['id','label','kind','file'].includes(key))&&
         typeof material.id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(material.id)&&!materialIds.has(material.id)&&
-        typeof material.label==='string'&&material.label.trim()&&material.label.length<=300&&['notes','pdf'].includes(material.kind)&&
+        typeof material.label==='string'&&material.label.trim()&&material.label.length<=300&&['notes','pdf','link','media'].includes(material.kind)&&
         typeof material.file==='string'&&material.file&&!path.isAbsolute(material.file),'invalid_config','Enroll named notes/PDF files explicitly; no model-selected path.');
       materialIds.add(material.id);
       const lexical=path.resolve(base,material.file),actual=fs.realpathSync(lexical);
@@ -105,7 +105,7 @@ export function loadConfiguration(file, { allowEmptyLessons = false, accessPolic
     if(other.jobRoot&&job.jobRoot!==other.jobRoot)requireState(!inside(job.jobRoot,other.jobRoot)&&!inside(other.jobRoot,job.jobRoot),
       'invalid_config','Job roots may be identical or disjoint, never nested.');
   }
-  return { lessons, accessPolicy };
+  return { lessons, accessPolicy, workspaceRoot: base };
 }
 // This local tool contract is valid only after qualifying Hermes' per-command
 // ContextVar bridge. Environment values alone are not remote authentication.

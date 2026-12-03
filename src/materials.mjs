@@ -36,7 +36,7 @@ export function inspectMaterial(binding,id,{text=false}={}) {
   if(material.kind==='pdf')requireState(header.includes(Buffer.from('%PDF-')),'invalid_pdf','Enrolled PDF has no PDF header; no reader was launched.');
   const sha256=hash.digest('hex'),sourceId='src_'+createHash('sha256').update(material.file).digest('hex').slice(0,12);
   const result={id:material.id,label:material.label,kind:material.kind,size:total,sha256,sourceId};
-  if(text){requireState(material.kind==='notes','wrong_material_kind','PDF bytes are read by the existing host PDF worker, never decoded as notes.');
+  if(text){requireState(['notes','link','media'].includes(material.kind),'wrong_material_kind','PDF bytes are read by the existing host PDF worker, never decoded as notes.');
     result.text=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(parts));
     requireState(!result.text.includes('\0'),'invalid_notes','Binary/NUL input is not a notes source.');}
   return result;

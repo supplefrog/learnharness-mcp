@@ -54,6 +54,13 @@ Keep private enrollment configuration and lesson state/materials outside this re
 
 See [docs/STANDARD-MCP.md](docs/STANDARD-MCP.md) and [docs/T3-INTEGRATION.md](docs/T3-INTEGRATION.md) for protocol and client integration details.
 
+### Zero-friction enrollment & drop-in materials (`connection` mode)
+
+In `--access connection` mode, agents can enroll new lessons and ingest materials via `learning_command` without hand-editing `enrollment.json` (`--access native` keeps enrollment locked):
+
+- **Enroll (+ initialize) a lesson:** `{"op": "enroll", "chatId": "my-lesson", "kind": "teach", "title": "...", "goal": "..."}` (supports optional `scopeId`, `enableKnowledge`, `enableJobs`).
+- **Drop in notes, PDFs, links, or media:** `{"op": "material", "chatId": "my-lesson", "action": "add", "id": "src-1", "label": "...", "kind": "notes|pdf|link|media", "content|sourcePath|url": "...", "notes": "...", "expectedRevision": 0, "authorship": "host-agent"}` validates, saves inside `workspaceRoot/materials/<chatId>/`, updates `enrollment.json`, and attaches the source immediately (for `media`, `sourcePath` records path/size/mtime metadata rather than copying multi-GB video files).
+
 ## Interactive card UI bundles
 
 `t3/workbench-app.html` (and legacy `t3/app.html`) are prebuilt self-contained MCP App HTML bundles served directly by the MCP server over `ui://learnharness/lesson-v6.html` when Codex or T3 Code renders interactive lesson cards. Rebuild them with `node build-t3.mjs <toolchain-dir>` if you modify the app frontend (`src/t3/app.mjs`).
